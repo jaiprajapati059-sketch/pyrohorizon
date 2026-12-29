@@ -1,0 +1,45 @@
+======================================================================================
+PyroHorizon — Phase 5: Calibration, Monotonicity & Explainability Report
+======================================================================================
+Generated at           : 2026-12-29 19:20:36
+Winning model          : XGBoost AFT
+Calibrator bundle mode : hybrid (calibrator.joblib)
+Importance method      : SHAP TreeExplainer (mean |SHAP|)
+Monotonicity check     : raw_ok=True -> post_ok=True
+
+--------------------------------------------------------------------------------------
+1. BEFORE vs. AFTER BRIER SCORES (VALIDATION & TEST)
+--------------------------------------------------------------------------------------
+  Horizon |  Val Pre | Val Post | Test Pre | Test Post | Mode
+  ------------------------------------------------------------------------------
+      12h |   0.0764 |   0.0244 |   0.0979 |    0.1382 | isotonic
+      24h |   0.0207 |   0.0000 |   0.0866 |    0.1039 | isotonic
+      48h |   0.0123 |   0.0000 |   0.0269 |    0.0025 | isotonic
+      72h |      n/a |      n/a |      n/a |       n/a | identity (beyond follow-up support)
+
+--------------------------------------------------------------------------------------
+2. TOP 15 EARLY-WINDOW (0–5h) DRIVING FEATURES
+--------------------------------------------------------------------------------------
+   1. dist_min_ci_0_5h                           | importance=2.06315
+   2. inv_dist_to_zone_risk                      | importance=1.06055
+   3. alignment_abs                              | importance=0.07053
+   4. dt_first_last_0_5h                         | importance=0.05857
+   5. num_perimeters_0_5h                        | importance=0.03937
+   6. area_first_ha                              | importance=0.02550
+   7. log1p_area_first                           | importance=0.00673
+   8. low_temporal_resolution_0_5h               | importance=0.00000
+   9. log1p_growth                               | importance=0.00000
+  10. log_area_ratio_0_5h                        | importance=0.00000
+  11. area_growth_rel_0_5h                       | importance=0.00000
+  12. area_growth_abs_0_5h                       | importance=0.00000
+  13. radial_growth_m                            | importance=0.00000
+  14. radial_growth_rate_m_per_h                 | importance=0.00000
+  15. centroid_speed_m_per_h                     | importance=0.00000
+
+--------------------------------------------------------------------------------------
+3. SAMPLE INDIVIDUAL FIRE FORECASTS (TEST SPLIT)
+--------------------------------------------------------------------------------------
+  Low-Risk      (36527758) | 12h=  0.0% | 24h=  0.0% | 48h=  0.0% | 72h=  8.2% | actual: censored @ 15.9h
+  Moderate-Risk (84486575) | 12h=  0.0% | 24h=  0.0% | 48h=  0.0% | 72h=  8.5% | actual: censored @ 43.4h
+  High-Risk     (33928266) | 12h= 19.4% | 24h=100.0% | 48h=100.0% | 72h=100.0% | actual: event=1 @ 14.5h
+======================================================================================

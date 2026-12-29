@@ -1,56 +1,55 @@
 ========================================================================
 PyroHorizon — Portfolio Summary (Resume Bullets & LinkedIn Draft)
 ========================================================================
-STATUS: PENDING REAL TRAINING METRICS
-No `outputs/reports/metrics_log.json` or `models/best_model_meta.json`
-was found in the workspace (raw WiDS Global Datathon 2026 dataset has
-not yet been placed in `data/raw/`). Replace the bracketed fields below
-with exact numbers from `outputs/reports/metrics_log.json` and
-`models/best_model_meta.json` after running Phases 1–4 (+ Phase 5
-calibration).
+Source metrics: outputs/reports/metrics_log.json,
+                models/best_model_meta.json,
+                outputs/reports/phase5_calibration_and_shap.txt
 
 ------------------------------------------------------------------------
-1. RESUME BULLET POINTS (replace bracketed placeholders after training)
+1. RESUME BULLET POINTS
 ------------------------------------------------------------------------
 • Built PyroHorizon, a leak-free survival analysis pipeline on the WiDS
   Global Datathon 2026 dataset forecasting wildfire evacuation-zone
   threat at 12h/24h/48h/72h from only the first 5 hours post-ignition,
-  benchmarking Kaplan-Meier, Cox PH, RSF, GBSA, and XGBoost AFT with
-  grouped/stratified splits and strict post-5h leakage audits.
+  benchmarking Kaplan-Meier, Cox PH, Weibull AFT, and XGBoost AFT with
+  strict post-5h leakage audits and pure NumPy/lifelines IPCW metrics.
 
-• Selected [<WINNER_MODEL>] via validation IBS and IPCW C-index,
-  achieving [<TEST_C_INDEX>] test C-index, [<TEST_IBS>] Integrated
-  Brier Score [12–72h], and calibrated Brier scores of [<B12>/<B24>/
-  <B48>/<B72>] across 12h–72h horizons; deployed an interactive
-  dark-slate Streamlit risk dashboard (`app.py`).
+• Won with XGBoost AFT (logistic, scale=1.5), achieving 0.9123 test
+  C-index (0.9206 IPCW C-index), 0.0608 Integrated Brier Score, and
+  0.9401 mean time-dependent AUC (vs. 0.5000 / 0.2039 KM baseline);
+  calibrated horizon risks (48h Brier: 0.0269 → 0.0025), explained top
+  drivers with SHAP, and shipped a dark-slate Streamlit risk dashboard.
 
 ------------------------------------------------------------------------
 2. LINKEDIN POST DRAFT
 ------------------------------------------------------------------------
 Title: Early Wildfire Threat Forecasting in the First 5 Hours
 
-Can the first 5 hours of a wildfire tell emergency managers whether an
-evacuation zone will be threatened in 12, 24, 48, or 72 hours?
+Can the first 5 hours of a wildfire predict whether an evacuation zone
+will be threatened in 12, 24, 48, or 72 hours?
 
 I built PyroHorizon on the WiDS Global Datathon 2026 dataset using
-survival analysis instead of static binary classification—so right-
-censored fires contribute real signal instead of being dropped or
+survival analysis instead of static binary classification—so the ~68%
+right-censored fires contribute real signal instead of being dropped or
 mislabeled.
 
-Key engineering highlights:
-• Strict 5-hour cutoff: Automated leakage audit drops post-5h outcomes
+Key highlights & test results (n=34 held-out fires, 36 features):
+• Strict 5-hour cutoff: Automated leakage audit strips post-5h outcomes
   (final burned area, containment time, total duration, future weather)
-• 0–5h feature pipeline: Time-series slope/last-value aggregations,
-  wind-alignment & dryness interactions, train-only preprocessing
-• Survival benchmarking: Kaplan-Meier & Cox PH baselines vs. Random
-  Survival Forest, GBSA, and XGBoost AFT (`survival:aft`)
-• Multi-horizon evaluation: Harrell's C-index, IPCW C-index, IBS
-  [12–72h], time-dependent ROC-AUC, and KM calibration curves
-• Best model ([<WINNER_MODEL>]): Test C-index [<TEST_C_INDEX>],
-  IBS [<TEST_IBS>] (12h/24h/48h/72h Brier: [<B12>/<B24>/<B48>/<B72>])
-• Interactive UI: Dark-slate Streamlit dashboard with 4 horizon KPI
-  cards, preset fire scenarios, and smooth 0–72h threat curves
+• Multi-model benchmark (TEST split):
+  - Kaplan-Meier baseline: C-idx 0.5000 | IBS 0.2039
+  - Cox PH (lifelines):    C-idx 0.9018 | IBS 0.1313 | mAUC 0.9373
+  - Weibull AFT:           C-idx 0.9053 | IBS 0.1253 | mAUC 0.9331
+  - XGBoost AFT (Winner):  C-idx 0.9123 | IBS 0.0608 | mAUC 0.9401
+• Explainability (SHAP): Minimum 0–5h distance to zone, engineered
+  inverse-distance risk, and spread-vector alignment drove predictions
+• Real test-fire case study: High-risk fire #33928266 jumped from
+  19.4% (12h) to 100% (24h) — actual zone threat hit at 14.5h
+• Calibration honesty: Isotonic calibration crushed 48h Brier (0.0269
+  → 0.0025) but slightly overfit 12h/24h on a 33-fire validation split
+• Interactive UI: Dark-slate Streamlit dashboard with live XGBoost AFT
+  and lifelines inference, preset scenarios, and 0–72h threat curves
 
 #DataScience #SurvivalAnalysis #WildfireAnalytics #WiDS2026 #XGBoost
-#MachineLearning #Streamlit
+#MachineLearning #Streamlit #SHAP
 ========================================================================

@@ -1,24 +1,16 @@
 # PyroHorizon — Multi-Horizon Wildfire Threat Survival Analysis
 
-Survival analysis project trained on the **WiDS Global Datathon 2026** dataset to forecast the probability that a wildfire threatens an evacuation zone within **12, 24, 48, and 72 hours**, using **only the first 5 hours** of observations after ignition.
-
-## Live Dashboard Preview
-
-![PyroHorizon Streamlit Dashboard](outputs/figures/<img width="1916" height="906" alt="e43ded27-64e2-426a-8ce2-d0658aef06d6" src="https://github.com/user-attachments/assets/40e2e0ff-828c-4d2b-bcda-b7ef03248413" />)
-
-### Cumulative Evacuation-Zone Threat Curve (0–72h)
-
-![Cumulative Evacuation-Zone Threat Curve](outputs/figures/<img width="1502" height="580" alt="08dc8bb8-d2fb-4dfe-b71f-6c5ca97d1474" src="https://github.com/user-attachments/assets/67b16ab0-5444-4a0c-ab42-7f082e0fda40" />)
+Survival analysis project trained on the **WiDS Global Datathon 2026** dataset (`train=154`, `val=33`, `test=34`, `36` engineered/preprocessed features) to forecast the probability that a wildfire threatens an evacuation zone within **12, 24, 48, and 72 hours**, using **only the first 5 hours** of observations after ignition.
 
 ---
 
 ## Problem Statement
 
-Emergency managers rarely have complete information when deciding whether to issue evacuation warnings. Standard binary classification ("will the fire reach a zone?") breaks down on wildfire data for three reasons:
+Emergency managers rarely have complete information when deciding whether to issue evacuation warnings. Standard binary classification breaks down on wildfire data for three reasons:
 
-1. **Right-Censoring:** Many wildfires are extinguished or leave the observation window without ever threatening an evacuation zone. Dropping censored fires discards critical signal; treating them as "safe negatives" biases risk estimates downward.
-2. **Multi-Horizon Urgency:** Knowing *when* a fire threatens a zone matters as much as *whether* it does. Survival analysis produces a coherent, monotone cumulative threat curve $F(t) = 1 - S(t)$ simultaneously across **12h, 24h, 48h, and 72h**.
-3. **Strict Early-Signal Constraint (0–5h Cutoff):** Models are restricted strictly to features observed within the first 5 hours post-ignition. Post-hoc outcomes (final burned area, containment time, total duration, future weather) are explicitly audited and excluded before splitting or modeling.
+1. **Right-Censoring:** ~68% of fires in this dataset (`val=69.7%`, `test=67.6%`) are censored without an observed evacuation-zone threat. Dropping censored fires discards critical signal; treating them as "safe negatives" biases risk estimates downward.
+2. **Multi-Horizon Urgency:** Knowing *when* a fire threatens a zone matters as much as *whether* it does. Survival analysis produces a coherent, monotone cumulative threat curve $F(t) = 1 - S(t)$ across **12h, 24h, 48h, and 72h**.
+3. **Strict Early-Signal Constraint (0–5h Cutoff):** Models are restricted strictly to features observed within the first 5 hours post-ignition. Post-hoc outcomes (final burned area, containment time, total duration, future weather) are audited and excluded before splitting or modeling.
 
 ---
 
@@ -26,46 +18,87 @@ Emergency managers rarely have complete information when deciding whether to iss
 
 | Phase | Module | Responsibility |
 | :--- | :--- | :--- |
-| **Phase 1 — EDA & Leakage Audit** | `src/eda.py` | Schema/missingness inspection, duplicate & fire-ID checks, censoring rate, 12h/24h/48h/72h event counts, strict 5-hour leakage audit, and dark-slate diagnostic plots. |
-| **Phase 2 — Features & Splitting** | `src/features.py` | Target formatting (`duration > 0`, binary `event`), leakage removal, 0–5h time-series aggregation (`min`, `max`, `mean`, `std`, `last_5h`, `slope_5h`), spread/weather/terrain interactions, stratified/grouped 70/15/15 split, and train-only `ColumnTransformer` preprocessing. |
-| **Phase 3 — Evaluation & Baselines** | `src/evaluate.py`, `src/train_baselines.py` | Shared evaluation harness (Harrell's C-index, IPCW C-index, horizon Brier scores, IBS `[12–72h]`, time-dependent ROC-AUC, KM calibration plots, `metrics_log.{json,csv}`), plus **Kaplan-Meier** (`lifelines`) and L2-regularized **Cox PH** (`scikit-survival`). |
-| **Phase 4 — Advanced Survival Suite** | `src/train_advanced.py` | Validation-tuned **Random Survival Forest (RSF)**, **Gradient Boosted Survival Analysis (GBSA)**, and **XGBoost AFT** (`objective="survival:aft"`), automatic validation-based winner selection (`models/best_model.joblib` + `models/best_model_meta.json`), and model comparison charts. |
-| **Phase 5 — Calibration & SHAP** | *(Planned)* | Post-hoc isotonic probability calibration (`models/calibrator.joblib`), `calibration_before_after.png`, top-15 SHAP feature importance (`feature_importance_top15.png`), and sample fire risk trajectories (`sample_fire_risk_curves.png`). |
-| **Phase 6 — Interactive Dashboard** | `app.py` | Dark-slate Streamlit dashboard with preset fire scenarios, 0–5h sidebar sliders, 4 horizon KPI cards with risk badges, smooth 0–72h cumulative threat curve, and technical comparison/explainability tabs (includes automatic Demo Preview Mode before models are trained). |
+| **Phase 1 — EDA & Leakage Audit** | `src/eda.py` | Schema/missingness check, duplicate & fire-ID audit, censoring rate, horizon counts, strict 5-hour leakage audit, and dark-slate diagnostic plots. |
+| **Phase 2 — Features & Splitting** | `src/features.py` | Survival target formatting (`duration`, `event`), leakage removal, domain features (e.g., `shape_compactness_index`, `inv_dist_to_zone_risk`), stratified 70/15/15 split, and train-only `ColumnTransformer` preprocessing (`models/preprocessor.joblib`). |
+| **Phase 3 — Evaluation & Baseline** | `src/evaluate.py`, `src/train_baselines.py` | Shared evaluation harness and **Kaplan-Meier** population baseline (`lifelines`). |
+| **Phase 4 — Multi-Model Survival Suite** | `src/train_advanced.py` | Validation-tuned **Cox PH** (`lifelines.CoxPHFitter`), **Weibull AFT** (`lifelines.WeibullAFTFitter`), and **XGBoost AFT** (`objective="survival:aft"`, `logistic`, `scale=1.5`, `best_iteration=269`) using zero `sksurv` DLL imports (Application Control safe on Windows). Winner selected strictly on validation IBS + IPCW C-index (`models/best_model.joblib`). |
+| **Phase 5 — Calibration & SHAP** | `src/calibrate_and_explain.py` | Per-horizon IPCW-weighted `IsotonicRegression` calibration (`models/calibrator.joblib`), strict monotonicity enforcement, `SHAP TreeExplainer` global feature importance, and Low/Moderate/High-risk sample fire trajectories. |
+| **Phase 6 — Interactive Dashboard** | `app.py` | Dark-slate Streamlit dashboard supporting live `xgb_aft`, `lifelines_cox_ph`, and `lifelines_weibull_aft` inference (plus Demo Preview fallback), top-SHAP sidebar sliders, preset scenarios, 4 horizon KPI cards, and technical tabs. |
 
 ---
 
-## Results Table
+## Results Table (Exact Values from `outputs/reports/metrics_log.json`)
 
-> **Status:** Pending dataset execution. `outputs/reports/metrics_log.json` has not been generated yet because the WiDS Global Datathon 2026 raw files have not been placed in `data/raw/`. No placeholder or synthetic numbers are reported here — populate this table directly from `outputs/reports/metrics_log.json` after running Phases 1–4.
+> **Follow-up support note:** Maximum observed follow-up duration is `66.99h` (`train`), `66.73h` (`val`), and `66.79h` (`test`). Consequently, IPCW C-index is truncated to `tau = 66.99h` and **72h** IPCW Brier/AUC are honestly reported as `n/a` (beyond follow-up support).
 
-| Model | Split | C-index | IPCW C-idx | IBS [12–72h] | Mean AUC | Brier@12h | Brier@24h | Brier@48h | Brier@72h |
+### TEST Split (`n = 34`, `11` events, `67.6%` censored)
+
+| Model | C-index | IPCW C-idx | IBS [12–67h] | Mean AUC | Brier@12h | Brier@24h | Brier@48h | Brier@72h | AUC@12h | AUC@24h | AUC@48h | Mono |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Kaplan-Meier | `0.5000` | `0.5000` | `0.2039` | `0.5000` | `0.1680` | `0.1805` | `0.2306` | `n/a` | `0.5000` | `0.5000` | `0.5000` | OK |
+| Cox PH (`lifelines`) | `0.9018` | `0.9002` | `0.1313` | `0.9373` | `0.1139` | `0.1219` | `0.1421` | `n/a` | `0.9147` | `0.9281` | `0.9691` | OK |
+| Weibull AFT (`lifelines`) | `0.9053` | `0.9033` | `0.1253` | `0.9331` | `0.1143` | `0.1197` | `0.1278` | `n/a` | `0.9200` | `0.9161` | `0.9631` | OK |
+| **XGBoost AFT** *(Winner)* | **`0.9123`** | **`0.9206`** | **`0.0608`** | **`0.9401`** | **`0.0979`** | **`0.0866`** | **`0.0269`** | `n/a` | `0.9098` | `0.9104` | **`1.0000`** | OK |
+
+### VALIDATION Split (`n = 33`, `10` events, `69.7%` censored)
+
+| Model | C-index | IPCW C-idx | IBS [12–67h] | Mean AUC | Brier@12h | Brier@24h | Brier@48h | Brier@72h | Mono |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Kaplan-Meier | Test | — | — | — | — | — | — | — | — |
-| Cox PH (L2) | Test | — | — | — | — | — | — | — | — |
-| Random Survival Forest | Test | — | — | — | — | — | — | — | — |
-| GBSA | Test | — | — | — | — | — | — | — | — |
-| XGBoost AFT | Test | — | — | — | — | — | — | — | — |
+| Kaplan-Meier | `0.5000` | `0.5000` | `0.2002` | `0.5000` | `0.1530` | `0.2071` | `0.2069` | `n/a` | OK |
+| Cox PH (`lifelines`) | `0.9109` | `0.9127` | `0.1166` | `0.9646` | `0.0879` | `0.1213` | `0.1219` | `n/a` | OK |
+| Weibull AFT (`lifelines`) | `0.9147` | `0.9161` | `0.1123` | `0.9643` | `0.0939` | `0.1366` | `0.1075` | `n/a` | OK |
+| **XGBoost AFT** *(Winner)* | **`0.9438`** | **`0.9460`** | **`0.0223`** | **`0.9915`** | **`0.0764`** | **`0.0207`** | **`0.0123`** | `n/a` | OK |
+
+### Post-Hoc Isotonic Calibration (XGBoost AFT, `models/calibrator.joblib`)
+
+| Horizon | Val Pre | Val Post | Test Pre | Test Post | Mode |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| `12h` | `0.0764` | `0.0244` | `0.0979` | `0.1382` | `isotonic` |
+| `24h` | `0.0207` | `0.0000` | `0.0866` | `0.1039` | `isotonic` |
+| `48h` | `0.0123` | `0.0000` | `0.0269` | **`0.0025`** | `isotonic` |
+| `72h` | `n/a` | `n/a` | `n/a` | `n/a` | `identity` (beyond follow-up support) |
+
+> **Honest calibration finding:** Because the validation split has `n = 33` fires (`10` events), unconstrained isotonic regression strongly improved `48h` (`0.0269 → 0.0025` test Brier) but slightly overfit `12h` and `24h` on test (`0.0979 → 0.1382`, `0.0866 → 0.1039`). Uncalibrated XGBoost AFT probabilities remain well-calibrated across `12h–24h`; cross-validated or parametric Platt scaling is a natural next step.
 
 ---
 
-## Key Figures
+## Top Early-Window Drivers (`SHAP TreeExplainer`, Mean `|SHAP|`)
 
-`outputs/figures/` is currently empty until the dataset is added and the scripts are executed. Running Phases 1–4 (and Phase 5 once added) generates these dark-slate figures at the following paths:
+1. `dist_min_ci_0_5h` (`2.06315`) — Minimum observed distance to evacuation zone within 0–5h
+2. `inv_dist_to_zone_risk` (`1.06055`) — Phase 2 engineered feature (`1 / (dist_min_ci_0_5h + 1)`)
+3. `alignment_abs` (`0.07053`) — Absolute alignment between fire spread vector and zone bearing
+4. `dt_first_last_0_5h` (`0.05857`) — Elapsed observation span within first 5 hours
+5. `num_perimeters_0_5h` (`0.03937`) — Number of perimeter snapshots observed in 0–5h
 
-| Phase | Expected Path | Description |
-| :---: | :--- | :--- |
-| Phase 1 | `outputs/figures/missingness.png` | Top missing features audit |
-| Phase 1 | `outputs/figures/time_to_event_distribution.png` | Event vs. censored histogram with 12h/24h/48h/72h markers |
-| Phase 1 | `outputs/figures/horizon_breakdown.png` | Cumulative event counts across target horizons vs. censored |
-| Phase 3 | `outputs/figures/kaplan_meier_baseline.png` | Train-split KM survival curve with 95% CI |
-| Phase 3 | `outputs/figures/cox_ph_hazard_ratios.png` | Top 15 Cox PH hazard ratios `exp(coef)` |
-| Phase 3 | `outputs/figures/baseline_calibration_kaplan_meier.png` | 2×2 calibration check (Kaplan-Meier) |
-| Phase 3 | `outputs/figures/baseline_calibration_cox_ph.png` | 2×2 calibration check (Cox PH) |
-| Phase 4 | `outputs/figures/model_comparison_cindex_ibs.png` | Side-by-side Test C-index & IBS comparison |
-| Phase 4 | `outputs/figures/model_comparison_horizon_auc.png` | Time-dependent ROC-AUC across 12h, 24h, 48h, and 72h |
-| Phase 4 | `outputs/figures/calibration_rsf.png`, `calibration_gbsa.png`, `calibration_xgboost_aft.png` | 2×2 calibration diagnostics for each advanced model |
-| Phase 5 | `outputs/figures/calibration_before_after.png`, `feature_importance_top15.png`, `sample_fire_risk_curves.png` | Planned calibration & SHAP explainability plots (embedded by `app.py` once created) |
+---
+
+## Visual Diagnostics & Key Figures
+
+### Sample Individual Fire Threat Curves (Hero Visual)
+![Sample Individual Fire Threat Curves](outputs/figures/sample_fire_risk_curves.png)
+
+### Model Comparison — C-index & Integrated Brier Score
+![Model Comparison: C-index and IBS](outputs/figures/model_comparison_cindex_ibs.png)
+
+### Time-Dependent ROC-AUC Across Horizons
+![Time-Dependent ROC-AUC Across Horizons](outputs/figures/model_comparison_horizon_auc.png)
+
+### Calibration Before vs. After (XGBoost AFT)
+![Calibration Before vs After](outputs/figures/calibration_before_after.png)
+
+### Top 15 Early-Window Features (SHAP)
+![Top 15 Feature Importances](outputs/figures/feature_importance_top15.png)
+
+### Exploratory & Baseline Diagnostics
+| Missingness Audit | Time-to-Event Distribution |
+| :---: | :---: |
+| ![Missingness](outputs/figures/missingness.png) | ![Time to Event Distribution](outputs/figures/time_to_event_distribution.png) |
+
+| Cumulative Horizon Breakdown | Kaplan-Meier Baseline Survival Curve |
+| :---: | :---: |
+| ![Horizon Breakdown](outputs/figures/horizon_breakdown.png) | ![Kaplan-Meier Baseline](outputs/figures/kaplan_meier_baseline.png) |
+
+![Kaplan-Meier Baseline Calibration](outputs/figures/baseline_calibration_kaplan_meier.png)
 
 ---
 
@@ -73,21 +106,21 @@ Emergency managers rarely have complete information when deciding whether to iss
 
 ```text
 PyroHorizon/
-├── app.py                   # Dark-slate Streamlit dashboard (live + demo preview mode)
+├── app.py                   # Dark-slate Streamlit dashboard (live xgb_aft / lifelines + demo mode)
 ├── data/
-│   ├── raw/                 # Drop WiDS Global Datathon 2026 CSV/Parquet files here
-│   └── processed/           # Train / val / test splits (parquet or csv fallback)
-├── models/                  # preprocessor.joblib, cox_ph/rsf/gbsa/xgb_aft, best_model.joblib
-├── notebooks/               # Optional exploratory notebooks
+│   ├── raw/                 # WiDS Global Datathon 2026 CSV files
+│   └── processed/           # train.csv, val.csv, test.csv
+├── models/                  # preprocessor, cox_ph_lifelines, weibull_aft, xgb_aft, best_model, calibrator
 ├── outputs/
-│   ├── figures/             # Generated dark-slate diagnostic & comparison plots
-│   └── reports/             # EDA, Phase 2–4 reports, metrics_log.{json,csv}, portfolio_summary.txt
+│   ├── figures/             # 10 generated dark-slate diagnostic & comparison PNGs
+│   └── reports/             # EDA, Phase 2/4/5 reports, metrics_log.{json,csv}, portfolio_summary.txt
 ├── src/
 │   ├── eda.py               # Phase 1: EDA & 5-hour leakage audit
 │   ├── features.py          # Phase 2: 0–5h feature engineering & leak-free splitting
-│   ├── evaluate.py          # Phase 3+: Reusable survival evaluation harness
-│   ├── train_baselines.py   # Phase 3: Kaplan-Meier & Cox PH baselines
-│   └── train_advanced.py    # Phase 4: RSF, GBSA & XGBoost AFT suite
+│   ├── evaluate.py          # Shared evaluation harness
+│   ├── train_baselines.py   # Phase 3: Kaplan-Meier baseline
+│   ├── train_advanced.py    # Phase 4: lifelines Cox PH, Weibull AFT & XGBoost AFT (no sksurv DLL)
+│   └── calibrate_and_explain.py  # Phase 5: Isotonic calibration, SHAP & sample fire curves
 ├── requirements.txt
 └── README.md
 ```
@@ -104,19 +137,19 @@ python -m venv .venv
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Drop the WiDS Global Datathon 2026 CSV/Parquet files into data/raw/, then run:
+# 3. Reproduce the full pipeline (with WiDS 2026 files in data/raw/)
 python src/eda.py
 python src/features.py
 python src/train_baselines.py
 python src/train_advanced.py
+python src/calibrate_and_explain.py
 
-# 4. Launch the interactive dashboard (works immediately in Demo Preview Mode before training)
+# 4. Launch the interactive dashboard
 streamlit run app.py
 ```
 
 ---
 
-## Limitations & Scope Note
+## Platform Note
 
-- Phase 5 (isotonic calibration & SHAP attribution script) has not yet been implemented in `src/`; `app.py` automatically detects and loads `models/calibrator.joblib` and the Phase 5 plots as soon as they are added.
-- Dataset-dependent metrics will populate automatically in `outputs/reports/metrics_log.json` and `outputs/reports/metrics_log.csv` once the WiDS Global Datathon 2026 dataset is placed in `data/raw/`.
+On Windows machines where Application Control blocks `sksurv.linear_model._coxnet`, `src/train_advanced.py` and `src/calibrate_and_explain.py` run with **zero `sksurv` imports** using `lifelines`, `xgboost`, `shap`, `scikit-learn`, `scipy`, and pure NumPy IPCW estimators (Graf Brier score, Uno IPCW C-index, and cumulative/dynamic ROC-AUC).

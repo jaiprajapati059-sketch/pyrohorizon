@@ -1,0 +1,126 @@
+{
+  "winner_name": "XGBoost AFT",
+  "model_type": "xgb_aft",
+  "source_model_path": "models\\xgb_aft_model.joblib",
+  "best_model_path": "models\\best_model.joblib",
+  "horizons_hours": [
+    12.0,
+    24.0,
+    48.0,
+    72.0
+  ],
+  "n_features": 36,
+  "feature_cols": [
+    "num__num_perimeters_0_5h",
+    "num__dt_first_last_0_5h",
+    "num__low_temporal_resolution_0_5h",
+    "num__area_first_ha",
+    "num__area_growth_abs_0_5h",
+    "num__area_growth_rel_0_5h",
+    "num__area_growth_rate_ha_per_h",
+    "num__log1p_area_first",
+    "num__log1p_growth",
+    "num__log_area_ratio_0_5h",
+    "num__relative_growth_0_5h",
+    "num__radial_growth_m",
+    "num__radial_growth_rate_m_per_h",
+    "num__centroid_displacement_m",
+    "num__centroid_speed_m_per_h",
+    "num__spread_bearing_deg",
+    "num__spread_bearing_sin",
+    "num__spread_bearing_cos",
+    "num__dist_min_ci_0_5h",
+    "num__dist_std_ci_0_5h",
+    "num__dist_change_ci_0_5h",
+    "num__dist_slope_ci_0_5h",
+    "num__closing_speed_m_per_h",
+    "num__closing_speed_abs_m_per_h",
+    "num__projected_advance_m",
+    "num__dist_accel_m_per_h2",
+    "num__dist_fit_r2_0_5h",
+    "num__alignment_cos",
+    "num__alignment_abs",
+    "num__cross_track_component",
+    "num__along_track_speed",
+    "num__event_start_hour",
+    "num__event_start_dayofweek",
+    "num__event_start_month",
+    "num__shape_compactness_index",
+    "num__inv_dist_to_zone_risk"
+  ],
+  "best_params": {
+    "aft_loss_distribution": "logistic",
+    "aft_loss_distribution_scale": 1.5,
+    "best_iteration": 269
+  },
+  "selection_rationale": {
+    "rule": "Lowest average rank of (val IBS ascending, val IPCW C-index descending); tie-break lowest val IBS then highest val C-index.",
+    "val_ibs": 0.02228557066693442,
+    "val_c_index_ipcw": 0.9460351748179661,
+    "val_c_index": 0.9437984496124031,
+    "val_mean_auc": 0.991542061005215
+  },
+  "val_metrics": {
+    "model_name": "XGBoost AFT",
+    "split": "val",
+    "n_samples": 33,
+    "n_events": 10,
+    "censoring_rate": 0.696969696969697,
+    "c_index": 0.9437984496124031,
+    "c_index_ipcw": 0.9460351748179661,
+    "ibs_12_72": 0.02228557066693442,
+    "mean_auc": 0.991542061005215,
+    "brier": {
+      "12h": 0.0763964964900262,
+      "24h": 0.020664917447363516,
+      "48h": 0.012318611895957959,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.9746261830156446,
+      "24h": 1.0000000000000002,
+      "48h": 1.0000000000000002,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  "test_metrics": {
+    "model_name": "XGBoost AFT",
+    "split": "test",
+    "n_samples": 34,
+    "n_events": 11,
+    "censoring_rate": 0.6764705882352942,
+    "c_index": 0.9122807017543859,
+    "c_index_ipcw": 0.9206458161526849,
+    "ibs_12_72": 0.0608229578118054,
+    "mean_auc": 0.9400811572584447,
+    "brier": {
+      "12h": 0.0979173661359879,
+      "24h": 0.08660413068943729,
+      "48h": 0.026859355573326645,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.9097963259684269,
+      "24h": 0.9104471458069072,
+      "48h": 1.0000000000000002,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  "selected_at": "2026-12-29T19:20:29"
+}

@@ -60,5 +60,191 @@
     "notes": [
       "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
     ]
+  },
+  {
+    "model_name": "Cox PH",
+    "split": "val",
+    "n_samples": 33,
+    "n_events": 10,
+    "censoring_rate": 0.696969696969697,
+    "c_index": 0.9108527131782945,
+    "c_index_ipcw": 0.912728844047031,
+    "ibs_12_72": 0.11661872468199667,
+    "mean_auc": 0.9646390889393497,
+    "brier": {
+      "12h": 0.08789911543128154,
+      "24h": 0.12128097875209423,
+      "48h": 0.12190271121476218,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.961939274523467,
+      "24h": 0.9705237966609856,
+      "48h": 0.9614541956335964,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  {
+    "model_name": "Cox PH",
+    "split": "test",
+    "n_samples": 34,
+    "n_events": 11,
+    "censoring_rate": 0.6764705882352942,
+    "c_index": 0.9017543859649123,
+    "c_index_ipcw": 0.9001890206865076,
+    "ibs_12_72": 0.13130126162941,
+    "mean_auc": 0.9373187203883506,
+    "brier": {
+      "12h": 0.1139003106652732,
+      "24h": 0.12194269672355101,
+      "48h": 0.142123486712916,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.914733824337555,
+      "24h": 0.9281067119029799,
+      "48h": 0.9691156249245171,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  {
+    "model_name": "Weibull AFT",
+    "split": "val",
+    "n_samples": 33,
+    "n_events": 10,
+    "censoring_rate": 0.696969696969697,
+    "c_index": 0.9147286821705426,
+    "c_index_ipcw": 0.9161374610536839,
+    "ibs_12_72": 0.11230435655148191,
+    "mean_auc": 0.9643206103825456,
+    "brier": {
+      "12h": 0.09392067229006555,
+      "24h": 0.1365520334689725,
+      "48h": 0.10754693885894445,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.961939274523467,
+      "24h": 0.9701097745371403,
+      "48h": 0.9609127820870295,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  {
+    "model_name": "Weibull AFT",
+    "split": "test",
+    "n_samples": 34,
+    "n_events": 11,
+    "censoring_rate": 0.6764705882352942,
+    "c_index": 0.9052631578947369,
+    "c_index_ipcw": 0.9032680745947059,
+    "ibs_12_72": 0.12534711155811964,
+    "mean_auc": 0.9330637388471694,
+    "brier": {
+      "12h": 0.11425560395369813,
+      "24h": 0.11968719702338489,
+      "48h": 0.1278475583205859,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.9199847382394652,
+      "24h": 0.9161168977117637,
+      "48h": 0.9630895805902794,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  {
+    "model_name": "XGBoost AFT",
+    "split": "val",
+    "n_samples": 33,
+    "n_events": 10,
+    "censoring_rate": 0.696969696969697,
+    "c_index": 0.9437984496124031,
+    "c_index_ipcw": 0.9460351748179661,
+    "ibs_12_72": 0.02228557066693442,
+    "mean_auc": 0.991542061005215,
+    "brier": {
+      "12h": 0.0763964964900262,
+      "24h": 0.020664917447363516,
+      "48h": 0.012318611895957959,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.9746261830156446,
+      "24h": 1.0000000000000002,
+      "48h": 1.0000000000000002,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  {
+    "model_name": "XGBoost AFT",
+    "split": "test",
+    "n_samples": 34,
+    "n_events": 11,
+    "censoring_rate": 0.6764705882352942,
+    "c_index": 0.9122807017543859,
+    "c_index_ipcw": 0.9206458161526849,
+    "ibs_12_72": 0.0608229578118054,
+    "mean_auc": 0.9400811572584447,
+    "brier": {
+      "12h": 0.0979173661359879,
+      "24h": 0.08660413068943729,
+      "48h": 0.026859355573326645,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.9097963259684269,
+      "24h": 0.9104471458069072,
+      "48h": 1.0000000000000002,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
   }
 ]

@@ -332,7 +332,7 @@ def _predict_live(
     feature_inputs: dict[str, float],
     t_grid: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, str]:
-    """Run inference using saved best_model.joblib + optional calibrator."""
+    """Run inference using saved best_model.joblib (xgb_aft, lifelines_*, or sksurv)."""
     model_bundle = artifacts["model_bundle"]
     meta = artifacts["meta"]
     calibrator = artifacts.get("calibrator")
@@ -349,7 +349,9 @@ def _predict_live(
         params = meta.get("best_params", {})
 
     # Build standardized 1-row feature vector (unlisted features default to 0.0 = train mean)
-    row = np.array([[float(feature_inputs.get(c, 0.0)) for c in feature_cols]], dtype=float)
+    row_vals = [[float(feature_inputs.get(c, 0.0)) for c in feature_cols]]
+    row = np.array(row_vals, dtype=float)
+    row_df = pd.DataFrame(row_vals, columns=feature_cols)
 
     if model_type == "xgb_aft":
         import xgboost as xgb
@@ -364,6 +366,11 @@ def _predict_live(
         scale = float(params.get("aft_loss_distribution_scale", 1.0))
         surv_curve = _aft_survival_curve(mu, t_grid, dist, scale)
         surv_h = _aft_survival_curve(mu, np.asarray(HORIZONS, dtype=float), dist, scale)
+    elif model_type in {"lifelines_cox_ph", "lifelines_weibull_aft"}:
+        sf_curve = model.predict_survival_function(row_df, times=t_grid)
+        sf_h = model.predict_survival_function(row_df, times=np.asarray(HORIZONS, dtype=float))
+        surv_curve = np.clip(sf_curve.iloc[:, 0].to_numpy(dtype=float), 0.0, 1.0)
+        surv_h = np.clip(sf_h.iloc[:, 0].to_numpy(dtype=float), 0.0, 1.0)
     else:
         fn = model.predict_survival_function(row)[0]
         x = np.asarray(fn.x, dtype=float)
@@ -388,7 +395,13 @@ def _predict_live(
 
     if calibrator is not None:
         threat_h = _apply_calibrator(calibrator, threat_h)
-        status = f"Live Model: {meta.get('winner_name', model_type)} (Calibrated)"
+        # Keep displayed 0–72h curve passing smoothly through calibrated horizon points
+        anchors_x = np.array([0.0] + HORIZONS, dtype=float)
+        raw_h_ref = np.maximum.accumulate(np.clip(1.0 - surv_h, 0.0, 1.0))
+        deltas = np.concatenate([[0.0], threat_h - raw_h_ref])
+        threat_curve = np.maximum.accumulate(np.clip(threat_curve + np.interp(t_grid, anchors_x, deltas), 0.0, 1.0))
+        cal_mode = calibrator.get("mode", "isotonic") if isinstance(calibrator, dict) else "isotonic"
+        status = f"Live Model: {meta.get('winner_name', model_type)} (Calibration: {cal_mode})"
     else:
         status = f"Live Model: {meta.get('winner_name', model_type)} (Uncalibrated)"
 
@@ -453,8 +466,26 @@ def render_sidebar(artifacts: dict[str, Any]) -> tuple[dict[str, float], str]:
     if artifacts["live_mode"]:
         meta = artifacts["meta"]
         feat_cols = list(meta.get("feature_cols", []))
-        top_cols = feat_cols[:10]
-        preset_z = {"low": -1.1, "mod": 0.0, "high": 1.4}[p_key]
+        priority_cols = [
+            "num__dist_min_ci_0_5h",
+            "num__inv_dist_to_zone_risk",
+            "num__alignment_abs",
+            "num__dt_first_last_0_5h",
+            "num__num_perimeters_0_5h",
+            "num__area_first_ha",
+            "num__log1p_area_first",
+            "num__closing_speed_m_per_h",
+            "num__shape_compactness_index",
+            "num__area_growth_rate_ha_per_h",
+        ]
+        top_cols = [c for c in priority_cols if c in feat_cols]
+        for c in feat_cols:
+            if len(top_cols) >= 10:
+                break
+            if c not in top_cols:
+                top_cols.append(c)
+        # Note: higher distance = lower risk; invert sign for distance-like cols on presets
+        preset_z = {"low": -1.0, "mod": 0.0, "high": 1.2}[p_key]
 
         st.sidebar.markdown("---")
         st.sidebar.caption(
@@ -462,12 +493,13 @@ def render_sidebar(artifacts: dict[str, Any]) -> tuple[dict[str, float], str]:
             "(z-score units; unlisted features default to train mean `0.0`)."
         )
         for col in top_cols:
+            default_val = -preset_z if "dist_min" in col else preset_z
             values[col] = float(
                 st.sidebar.slider(
                     label=_clean_label(col),
                     min_value=-3.0,
                     max_value=3.0,
-                    value=float(preset_z),
+                    value=float(default_val),
                     step=0.1,
                     key=f"live_{preset}_{col}",
                 )
@@ -675,23 +707,28 @@ def main() -> None:
 
     with tab_explain:
         st.markdown("#### Probability Calibration & SHAP Feature Attribution")
+        st.caption(
+            "Note: Max follow-up duration is 66.99h (72h is beyond IPCW Brier/AUC support). "
+            "On the 33-fire validation split, isotonic calibration improved 48h test Brier (0.0269 → 0.0025) "
+            "while slightly overfitting 12h (0.0979 → 0.1382) and 24h (0.0866 → 0.1039)."
+        )
         _render_figure_or_notice(
             "calibration_before_after.png",
             "Reliability curve comparison before and after isotonic calibration",
-            "Phase 5 calibration script (not yet run)",
+            "python src/calibrate_and_explain.py",
         )
         c3, c4 = st.columns(2)
         with c3:
             _render_figure_or_notice(
                 "feature_importance_top15.png",
                 "Top 15 early-window (0–5h) drivers of evacuation-zone threat",
-                "Phase 5 SHAP explainability script (not yet run)",
+                "python src/calibrate_and_explain.py",
             )
         with c4:
             _render_figure_or_notice(
                 "sample_fire_risk_curves.png",
                 "Individual predicted 0–72h risk trajectories for sample fires",
-                "Phase 5 explainability script (not yet run)",
+                "python src/calibrate_and_explain.py",
             )
 
 
