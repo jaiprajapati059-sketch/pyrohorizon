@@ -2,6 +2,14 @@
 
 Survival analysis project trained on the **WiDS Global Datathon 2026** dataset to forecast the probability that a wildfire threatens an evacuation zone within **12, 24, 48, and 72 hours**, using **only the first 5 hours** of observations after ignition.
 
+## Live Dashboard Preview
+
+![PyroHorizon Streamlit Dashboard](outputs/figures/<img width="1916" height="906" alt="e43ded27-64e2-426a-8ce2-d0658aef06d6" src="https://github.com/user-attachments/assets/40e2e0ff-828c-4d2b-bcda-b7ef03248413" />)
+
+### Cumulative Evacuation-Zone Threat Curve (0–72h)
+
+![Cumulative Evacuation-Zone Threat Curve](outputs/figures/<img width="1502" height="580" alt="08dc8bb8-d2fb-4dfe-b71f-6c5ca97d1474" src="https://github.com/user-attachments/assets/67b16ab0-5444-4a0c-ab42-7f082e0fda40" />)
+
 ---
 
 ## Problem Statement
