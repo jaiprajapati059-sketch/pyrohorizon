@@ -1,0 +1,64 @@
+[
+  {
+    "model_name": "Kaplan-Meier",
+    "split": "val",
+    "n_samples": 33,
+    "n_events": 10,
+    "censoring_rate": 0.696969696969697,
+    "c_index": 0.5,
+    "c_index_ipcw": 0.5,
+    "ibs_12_72": 0.20022046341854063,
+    "mean_auc": 0.5,
+    "brier": {
+      "12h": 0.15299488465908254,
+      "24h": 0.20714721961141533,
+      "48h": 0.206891832753527,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.5,
+      "24h": 0.5,
+      "48h": 0.5,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  },
+  {
+    "model_name": "Kaplan-Meier",
+    "split": "test",
+    "n_samples": 34,
+    "n_events": 11,
+    "censoring_rate": 0.6764705882352942,
+    "c_index": 0.5,
+    "c_index_ipcw": 0.5,
+    "ibs_12_72": 0.2039348989635692,
+    "mean_auc": 0.5,
+    "brier": {
+      "12h": 0.16796938439587436,
+      "24h": 0.18052310415120537,
+      "48h": 0.23058085019729244,
+      "72h": null
+    },
+    "auc": {
+      "12h": 0.5,
+      "24h": 0.5,
+      "48h": 0.5,
+      "72h": null
+    },
+    "monotonicity": {
+      "is_monotone": true,
+      "max_violation": 0.0,
+      "n_violating_rows": 0
+    },
+    "notes": [
+      "IPCW C-index truncated to tau=66.99h (train max=66.99h)."
+    ]
+  }
+]

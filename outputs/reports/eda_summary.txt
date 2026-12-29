@@ -1,0 +1,112 @@
+============================================================================
+PyroHorizon — Phase 1 EDA, Survival Structure & Leakage Audit Report
+============================================================================
+Generated at           : 2026-12-29 18:54:51
+Primary dataset        : data\raw\train.csv
+All discovered files   : ['data\\raw\\metaData.csv', 'data\\raw\\sample_submission.csv', 'data\\raw\\test.csv', 'data\\raw\\train.csv']
+Dataset shape          : 221 rows x 37 columns
+Memory usage           : 0.06 MB
+Observation window     : First 5 hours post-ignition
+Forecast horizons      : [12, 24, 48, 72] hours
+
+----------------------------------------------------------------------------
+1. SCHEMA, DTYPES & MISSING VALUES
+----------------------------------------------------------------------------
+Columns with any missing values: 0 / 37
+
+  Column                             | Dtype        |   Missing |  Miss % |    Unique
+  ----------------------------------------------------------------------------------
+  alignment_abs                      | float64      |         0 |   0.00% |        62
+  alignment_cos                      | float64      |         0 |   0.00% |        62
+  along_track_speed                  | float64      |         0 |   0.00% |        26
+  area_first_ha                      | float64      |         0 |   0.00% |       221
+  area_growth_abs_0_5h               | float64      |         0 |   0.00% |        26
+  area_growth_rate_ha_per_h          | float64      |         0 |   0.00% |        26
+  area_growth_rel_0_5h               | float64      |         0 |   0.00% |        26
+  centroid_displacement_m            | float64      |         0 |   0.00% |        26
+  centroid_speed_m_per_h             | float64      |         0 |   0.00% |        26
+  closing_speed_abs_m_per_h          | float64      |         0 |   0.00% |        19
+  closing_speed_m_per_h              | float64      |         0 |   0.00% |        19
+  cross_track_component              | float64      |         0 |   0.00% |        26
+  dist_accel_m_per_h2                | float64      |         0 |   0.00% |        36
+  dist_change_ci_0_5h                | float64      |         0 |   0.00% |        19
+  dist_fit_r2_0_5h                   | float64      |         0 |   0.00% |        20
+  dist_min_ci_0_5h                   | float64      |         0 |   0.00% |       221
+  dist_slope_ci_0_5h                 | float64      |         0 |   0.00% |        53
+  dist_std_ci_0_5h                   | float64      |         0 |   0.00% |        20
+  dt_first_last_0_5h                 | float64      |         0 |   0.00% |        62
+  event                              | int64        |         0 |   0.00% |         2
+  event_id                           | int64        |         0 |   0.00% |       221
+  event_start_dayofweek              | int64        |         0 |   0.00% |         7
+  event_start_hour                   | int64        |         0 |   0.00% |        22
+  event_start_month                  | int64        |         0 |   0.00% |         9
+  log1p_area_first                   | float64      |         0 |   0.00% |       221
+  log1p_growth                       | float64      |         0 |   0.00% |        25
+  log_area_ratio_0_5h                | float64      |         0 |   0.00% |        26
+  low_temporal_resolution_0_5h       | int64        |         0 |   0.00% |         2
+  num_perimeters_0_5h                | int64        |         0 |   0.00% |        12
+  projected_advance_m                | float64      |         0 |   0.00% |        19
+  radial_growth_m                    | float64      |         0 |   0.00% |        26
+  radial_growth_rate_m_per_h         | float64      |         0 |   0.00% |        26
+  relative_growth_0_5h               | float64      |         0 |   0.00% |        26
+  spread_bearing_cos                 | float64      |         0 |   0.00% |        26
+  spread_bearing_deg                 | float64      |         0 |   0.00% |        26
+  spread_bearing_sin                 | float64      |         0 |   0.00% |        26
+  time_to_hit_hours                  | float64      |         0 |   0.00% |       221
+
+----------------------------------------------------------------------------
+2. DUPLICATE ROWS & UNIQUE ID / FIRE ID CHECK
+----------------------------------------------------------------------------
+Total rows             : 221
+Exact duplicate rows   : 0 (0.00%)
+Candidate ID columns   :
+  - event_id                     unique=221  nulls=0  rows_in_dup_ids=0  [1 row per ID (cross-sectional)]
+
+----------------------------------------------------------------------------
+3. TARGET & SURVIVAL STRUCTURE AUDIT
+----------------------------------------------------------------------------
+Detected duration column : time_to_hit_hours
+Duration candidates      : ['time_to_hit_hours', 'dist_min_ci_0_5h', 'event_start_hour', 'event_start_dayofweek']
+Detected event column    : event
+Event candidates         : ['event']
+Duration unit inference  : hours
+
+Valid target rows        : 221
+Events (event=1)         : 69 (31.22%)
+Censored (event=0)       : 152 (68.78%)
+Complete (t, e) pairs    : 221
+
+Duration distribution (hours):
+  All             : n=221 | min=0.00 | p10=1.40 | p25=12.24 | med=43.11 | p75=63.94 | p90=66.19 | p95=66.57 | max=66.99
+  Events (e=1)    : n=69 | min=0.00 | p10=0.40 | p25=0.89 | med=3.53 | p75=14.32 | p90=23.15 | p95=44.74 | max=66.92
+  Censored (e=0)  : n=152 | min=0.37 | p10=18.72 | p25=38.18 | med=61.17 | p75=65.11 | p90=66.43 | p95=66.64 | max=66.99
+
+  [!] OBSERVATION-WINDOW NOTE: 40 events have time <= 5h. Verify landmarking/inclusion rules before modeling!
+
+Cumulative horizon breakdown:
+   Horizon | Events <= H |  % Total | Censored <= H | At Risk > H
+  ---------------------------------------------------------------
+       12h |          49 |   22.17% |             6 |         166
+       24h |          63 |   28.51% |            25 |         133
+       48h |          66 |   29.86% |            55 |         100
+       72h |          69 |   31.22% |           152 |           0
+
+----------------------------------------------------------------------------
+4. STRICT 5-HOUR WINDOW / DATA LEAKAGE AUDIT
+----------------------------------------------------------------------------
+Flagged columns: 2 total (TARGET=2, HIGH=0, REVIEW=0)
+Rule: Features MUST be strictly observed within [0, 5] hours after ignition.
+
+  [TARGET] event                              — Survival target column — exclude from model features X.
+  [TARGET] time_to_hit_hours                  — Survival target column — exclude from model features X.
+
+----------------------------------------------------------------------------
+5. GENERATED DIAGNOSTIC PLOTS
+----------------------------------------------------------------------------
+  - outputs/figures/missingness.png
+  - outputs/figures/time_to_event_distribution.png
+  - outputs/figures/horizon_breakdown.png
+
+============================================================================
+END OF REPORT — Review leakage flags & column units before modeling.
+============================================================================

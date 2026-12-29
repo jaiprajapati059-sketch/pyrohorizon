@@ -1,0 +1,104 @@
+==============================================================================
+PyroHorizon — Phase 2: Feature Engineering & Leak-Free Split Report
+==============================================================================
+Generated at           : 2026-12-29 18:54:56
+Raw dataset            : data\raw\train.csv
+Observation cutoff     : [0, 5] hours post-ignition
+Target duration col    : time_to_hit_hours -> 'duration' (hours, > 0)
+Target event col       : event -> 'event' (1=threatened, 0=censored)
+Fire/record ID col     : event_id
+Saved split format     : csv (parquet engine pyarrow/fastparquet not installed)
+
+------------------------------------------------------------------------------
+1. TARGET FORMATTING & WINDOW ENFORCEMENT
+------------------------------------------------------------------------------
+Initial raw rows          : 221
+Dropped (NaN target)      : 0
+Dropped (duration <= 0)   : 0
+Time-series panel detected: False (time_col=None)
+Dropped post-5h obs rows  : 0
+Dropped pre-0h obs rows   : 0
+
+------------------------------------------------------------------------------
+2. DROPPED LEAKAGE & TARGET COLUMNS
+------------------------------------------------------------------------------
+  [TARGET      ] event                              — Survival target column — exclude from model features X.
+  [TARGET      ] time_to_hit_hours                  — Survival target column — exclude from model features X.
+
+------------------------------------------------------------------------------
+3. ENGINEERED 0–5H DOMAIN FEATURES
+------------------------------------------------------------------------------
+  + shape_compactness_index = num_perimeters_0_5h / sqrt(area_growth_abs_0_5h)
+  + inv_dist_to_zone_risk = 1 / (dist_min_ci_0_5h + 1)
+
+------------------------------------------------------------------------------
+4. FINAL PREPROCESSED FEATURE LIST
+------------------------------------------------------------------------------
+Raw numeric inputs     : 36
+Raw categorical inputs : 0
+Transformed X features : 36
+Preprocessing (fit STRICTLY on Train split):
+  - Numeric    : SimpleImputer(median) -> StandardScaler()
+  - Categorical: SimpleImputer(constant='missing') -> OneHotEncoder(handle_unknown='ignore')
+
+    1. num__num_perimeters_0_5h
+    2. num__dt_first_last_0_5h
+    3. num__low_temporal_resolution_0_5h
+    4. num__area_first_ha
+    5. num__area_growth_abs_0_5h
+    6. num__area_growth_rel_0_5h
+    7. num__area_growth_rate_ha_per_h
+    8. num__log1p_area_first
+    9. num__log1p_growth
+   10. num__log_area_ratio_0_5h
+   11. num__relative_growth_0_5h
+   12. num__radial_growth_m
+   13. num__radial_growth_rate_m_per_h
+   14. num__centroid_displacement_m
+   15. num__centroid_speed_m_per_h
+   16. num__spread_bearing_deg
+   17. num__spread_bearing_sin
+   18. num__spread_bearing_cos
+   19. num__dist_min_ci_0_5h
+   20. num__dist_std_ci_0_5h
+   21. num__dist_change_ci_0_5h
+   22. num__dist_slope_ci_0_5h
+   23. num__closing_speed_m_per_h
+   24. num__closing_speed_abs_m_per_h
+   25. num__projected_advance_m
+   26. num__dist_accel_m_per_h2
+   27. num__dist_fit_r2_0_5h
+   28. num__alignment_cos
+   29. num__alignment_abs
+   30. num__cross_track_component
+   31. num__along_track_speed
+   32. num__event_start_hour
+   33. num__event_start_dayofweek
+   34. num__event_start_month
+   35. num__shape_compactness_index
+   36. num__inv_dist_to_zone_risk
+
+------------------------------------------------------------------------------
+5. TRAIN / VALIDATION / TEST SPLIT SUMMARY (70 / 15 / 15)
+------------------------------------------------------------------------------
+Split strategy: Stratified train_test_split (event-only (horizon buckets too sparse))
+
+  Train  | shape=154 x 39 | events=48 | censored=106 (68.83%)
+           horizons: 12h=36 (23.4%) | 24h=45 (29.2%) | 48h=45 (29.2%) | 72h=48 (31.2%)
+  Val    | shape=33 x 39 | events=10 | censored=23 (69.70%)
+           horizons: 12h=6 (18.2%) | 24h=10 (30.3%) | 48h=10 (30.3%) | 72h=10 (30.3%)
+  Test   | shape=34 x 39 | events=11 | censored=23 (67.65%)
+           horizons: 12h=7 (20.6%) | 24h=8 (23.5%) | 48h=11 (32.4%) | 72h=11 (32.4%)
+
+------------------------------------------------------------------------------
+6. SAVED ARTIFACTS
+------------------------------------------------------------------------------
+  - data\processed\train.csv
+  - data\processed\val.csv
+  - data\processed\test.csv
+  - models\preprocessor.joblib
+  - outputs\reports\phase2_feature_report.txt
+
+==============================================================================
+END OF PHASE 2 REPORT — Ready for Phase 3 survival modeling.
+==============================================================================
