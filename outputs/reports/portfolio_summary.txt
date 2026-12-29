@@ -1,0 +1,56 @@
+========================================================================
+PyroHorizon — Portfolio Summary (Resume Bullets & LinkedIn Draft)
+========================================================================
+STATUS: PENDING REAL TRAINING METRICS
+No `outputs/reports/metrics_log.json` or `models/best_model_meta.json`
+was found in the workspace (raw WiDS Global Datathon 2026 dataset has
+not yet been placed in `data/raw/`). Replace the bracketed fields below
+with exact numbers from `outputs/reports/metrics_log.json` and
+`models/best_model_meta.json` after running Phases 1–4 (+ Phase 5
+calibration).
+
+------------------------------------------------------------------------
+1. RESUME BULLET POINTS (replace bracketed placeholders after training)
+------------------------------------------------------------------------
+• Built PyroHorizon, a leak-free survival analysis pipeline on the WiDS
+  Global Datathon 2026 dataset forecasting wildfire evacuation-zone
+  threat at 12h/24h/48h/72h from only the first 5 hours post-ignition,
+  benchmarking Kaplan-Meier, Cox PH, RSF, GBSA, and XGBoost AFT with
+  grouped/stratified splits and strict post-5h leakage audits.
+
+• Selected [<WINNER_MODEL>] via validation IBS and IPCW C-index,
+  achieving [<TEST_C_INDEX>] test C-index, [<TEST_IBS>] Integrated
+  Brier Score [12–72h], and calibrated Brier scores of [<B12>/<B24>/
+  <B48>/<B72>] across 12h–72h horizons; deployed an interactive
+  dark-slate Streamlit risk dashboard (`app.py`).
+
+------------------------------------------------------------------------
+2. LINKEDIN POST DRAFT
+------------------------------------------------------------------------
+Title: Early Wildfire Threat Forecasting in the First 5 Hours
+
+Can the first 5 hours of a wildfire tell emergency managers whether an
+evacuation zone will be threatened in 12, 24, 48, or 72 hours?
+
+I built PyroHorizon on the WiDS Global Datathon 2026 dataset using
+survival analysis instead of static binary classification—so right-
+censored fires contribute real signal instead of being dropped or
+mislabeled.
+
+Key engineering highlights:
+• Strict 5-hour cutoff: Automated leakage audit drops post-5h outcomes
+  (final burned area, containment time, total duration, future weather)
+• 0–5h feature pipeline: Time-series slope/last-value aggregations,
+  wind-alignment & dryness interactions, train-only preprocessing
+• Survival benchmarking: Kaplan-Meier & Cox PH baselines vs. Random
+  Survival Forest, GBSA, and XGBoost AFT (`survival:aft`)
+• Multi-horizon evaluation: Harrell's C-index, IPCW C-index, IBS
+  [12–72h], time-dependent ROC-AUC, and KM calibration curves
+• Best model ([<WINNER_MODEL>]): Test C-index [<TEST_C_INDEX>],
+  IBS [<TEST_IBS>] (12h/24h/48h/72h Brier: [<B12>/<B24>/<B48>/<B72>])
+• Interactive UI: Dark-slate Streamlit dashboard with 4 horizon KPI
+  cards, preset fire scenarios, and smooth 0–72h threat curves
+
+#DataScience #SurvivalAnalysis #WildfireAnalytics #WiDS2026 #XGBoost
+#MachineLearning #Streamlit
+========================================================================

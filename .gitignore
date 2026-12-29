@@ -1,0 +1,20 @@
+# Raw and processed datasets
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Saved models
+models/*.pkl
+models/*.joblib
+
+# Python & Jupyter artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local environment / OS files
+.venv/
+venv/
+.DS_Store
+Thumbs.db
